@@ -1,6 +1,6 @@
 # SpeakBuddy
 
-**Demo Site:** [https://REDACTED_DEPLOYMENT_DETAIL/](https://REDACTED_DEPLOYMENT_DETAIL/)
+[English](README.md) | [简体中文](README.zh-CN.md)
 
 SpeakBuddy is an AI-powered English speaking practice app for secondary-school
 learners. It helps children speak more often, build confidence, and improve
@@ -58,7 +58,7 @@ corrections.
 
 ## BytePlus Services
 
-SpeakBuddy uses the following BytePlus services in its production AI and cloud
+SpeakBuddy integrates the following BytePlus services in its AI and cloud
 workflow:
 
 | BytePlus Service | How SpeakBuddy Uses It |
@@ -68,7 +68,7 @@ workflow:
 | **Seed Speech TTS** | Streams Buddy's replies and prompts at learner-selected speaking speeds with six selectable English voices. |
 | **TOS Object Storage** | Stores uploaded recordings and generated TTS audio. Production objects can use a seven-day lifecycle policy for automatic cleanup. |
 | **veFaaS** | Runs the FastAPI application with one reserved instance, a maximum of one instance, and one Uvicorn worker. |
-| **BytePlus API Gateway** | Exposes the veFaaS application through the public HTTPS Demo Site URL and routes browser traffic to the production function. |
+| **BytePlus API Gateway** | Routes HTTPS browser traffic and WebSocket connections to a deployed veFaaS function. |
 
 API keys, access keys, secrets, and model endpoint IDs are supplied only through
 server-side environment variables. They are never embedded in frontend code or
@@ -133,8 +133,8 @@ Set `MOCK_AI=true` for a fully local demo. With `MOCK_AI=false`, configure:
 - `SPEECH_API_KEY`, Seed Speech ASR/TTS URLs, and resource IDs
 - `BYTEPLUS_TTS_VOICE`, which must be one of the verified English Buddy voice
   IDs; the default is Candice (`en_female_candice_emo_v2_mars_bigtts`)
-- `STORAGE_BACKEND=tos`, BytePlus AK/SK, region, endpoint, and the private
-  TOS bucket `REDACTED_DEPLOYMENT_DETAIL`. Signed read URLs stay on the server; browsers use
+- `STORAGE_BACKEND=tos`, BytePlus AK/SK, region, endpoint, and a private
+  TOS bucket. Signed read URLs stay on the server; browsers use
   authenticated `/api/audio/...` URLs without TOS signing credentials.
 - `APP_BASE_URL` with the externally accessible HTTPS application URL
 
@@ -154,13 +154,13 @@ scores, XP, trophies, and progress are scoped to the active profile. Each
 practice window has its own conversation ID, so finishing one window does not
 end another window's conversation.
 
-The current deployment uses instance-local SQLite. This is suitable for the
+The app uses instance-local SQLite. This is suitable for the
 single-reserved-instance operating mode, but strict state consistency during
 multi-instance scaling or rolling releases requires an external shared
 database.
 
-The latest deployment uses function `fewtji66`, revision 3. The startup command,
-environment variable checklist, validation results, and state limitations are
+The November 2026 deployment has been retired. Historical startup commands,
+environment variables, validation results, and state limitations are
 documented in [the deployment notes](DEPLOYMENT_20261108.md).
 
 ## Tests and Quality

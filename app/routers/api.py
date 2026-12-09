@@ -116,9 +116,9 @@ async def asr(
     payload: ASRRequest, request: Request, session: Session = Depends(get_session)
 ):
     user = await run_in_threadpool(current_user, request, session)
-    allowed = payload.audio_key.startswith(f"recordings/{user.id}/")
+    allowed = payload.audio_key.removeprefix("local:").startswith(f"recordings/{user.id}/")
     session.rollback()
-    if get_settings().tos_enabled and not allowed:
+    if not allowed:
         raise HTTPException(status_code=404, detail="Audio not found")
     url = await run_in_threadpool(audio_url, payload.audio_key)
     result = await transcribe(url)
@@ -130,10 +130,19 @@ async def private_audio(
     key: str, request: Request, session: Session = Depends(get_session)
 ):
     user = await run_in_threadpool(current_user, request, session)
-    allowed = key.startswith(f"recordings/{user.id}/")
+    allowed = key.removeprefix("local:").startswith(f"recordings/{user.id}/")
     session.rollback()
     if not allowed:
         raise HTTPException(status_code=404, detail="Audio not found")
+    if key.startswith("local:"):
+        from fastapi.responses import FileResponse
+        try:
+            local = await run_in_threadpool(resolve_audio, key)
+        except ValueError:
+            local = None
+        if not local:
+            raise HTTPException(status_code=404, detail="Audio not found")
+        return FileResponse(local.local_path, headers={"Cache-Control": "private, no-store"})
     try:
         signed_url = await run_in_threadpool(tos_audio_url, key)
     except ValueError:

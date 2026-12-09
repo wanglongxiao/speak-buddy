@@ -161,7 +161,7 @@ database.
 
 The November 2026 deployment has been retired. Historical startup commands,
 environment variables, validation results, and state limitations are
-documented in [the deployment notes](DEPLOYMENT_20261108.md).
+kept in a private local deployment memo; infrastructure identifiers are not published.
 
 ## Tests and Quality
 

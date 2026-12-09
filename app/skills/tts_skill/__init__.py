@@ -87,8 +87,6 @@ async def synthesize(
     cache_name = hashlib.sha256(f"{voice}|{speed}|{text}".encode()).hexdigest()[:24]
     audio_dir = getattr(settings, "audio_dir", ROOT / "data" / "audio")
     output = audio_dir / f"tts-{cache_name}.mp3"
-    if output.exists():
-        return f"/audio/{output.name}"
     if not settings.speech_enabled:
         return ""
 

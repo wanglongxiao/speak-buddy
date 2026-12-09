@@ -19,6 +19,7 @@ function environment() {
     speechSynthesis: { speak() { throw new Error("System voice must never be used"); } }
   };
   const context = vm.createContext({
+    crypto: require("node:crypto").webcrypto,
     window, Audio, URL, Blob, ArrayBuffer, DataView, URLSearchParams,
     CustomEvent: class { constructor(type) { this.type = type; } },
     fetch: (...args) => { requests.push(args); return fetchImpl(...args); }

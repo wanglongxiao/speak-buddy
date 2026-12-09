@@ -60,7 +60,7 @@ def valid_visitor(token) -> bool:
 async def visitor_identity(request, call_next):
     token = request.cookies.get(VISITOR_COOKIE)
     issue_cookie = False
-    if not request.url.path.startswith(("/static/", "/audio/", "/health")):
+    if not request.url.path.startswith(("/static/", "/health")):
         if not await run_in_threadpool(valid_visitor, token):
             token = await run_in_threadpool(new_visitor_token)
             issue_cookie = True
@@ -76,7 +76,6 @@ async def visitor_identity(request, call_next):
 app.mount("/static", StaticFiles(directory=ROOT / "app" / "static"), name="static")
 audio_dir = get_settings().audio_dir
 audio_dir.mkdir(parents=True, exist_ok=True)
-app.mount("/audio", StaticFiles(directory=audio_dir), name="audio")
 app.include_router(pages.router)
 app.include_router(auth_pages.router)
 app.include_router(content_pages.router)

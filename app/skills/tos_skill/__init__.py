@@ -79,6 +79,7 @@ def store_audio(
                     key,
                     content=data,
                     content_type=content_type,
+                    acl=tos.ACLType.ACL_Private,
                 )
             finally:
                 client.close()
@@ -89,11 +90,12 @@ def store_audio(
 
     audio_dir = getattr(settings, "audio_dir", ROOT / "data" / "audio")
     audio_dir.mkdir(parents=True, exist_ok=True)
-    local_path = audio_dir / Path(key).name
+    local_path = audio_dir / key
+    local_path.parent.mkdir(parents=True, exist_ok=True)
     local_path.write_bytes(data)
     return StoredAudio(
-        key=f"local:{local_path.name}",
-        url=f"/audio/{local_path.name}",
+        key=f"local:{key}",
+        url=f"/api/audio/local:{key}",
         local_path=local_path,
         provider="local",
     )
@@ -105,11 +107,9 @@ def resolve_audio(key: str) -> StoredAudio | None:
     settings = get_settings()
     audio_dir = getattr(settings, "audio_dir", ROOT / "data" / "audio")
     name = key.removeprefix("local:")
-    if Path(name).name != name or not re.fullmatch(
-        r"[a-f0-9]{32}\.(webm|wav|mp3|m4a|ogg)", name
-    ):
+    if not KEY_PATTERN.fullmatch(name):
         raise ValueError("Invalid local audio key")
     path = audio_dir / name
     if not path.exists():
         return None
-    return StoredAudio(key, f"/audio/{path.name}", path, "local")
+    return StoredAudio(key, f"/api/audio/{key}", path, "local")
